@@ -886,7 +886,7 @@ linuxSetMPI() {
    if ModuleEx load ccache/ccache-4.12; then
        echo "ccache module loaded"
    fi
-   
+
    # Unconditionally set these as some test platforms have a system ccache
    export CCACHE_MAXSIZE=10G
    export CCACHE_NOHASHDIR=1
