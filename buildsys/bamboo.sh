@@ -884,14 +884,16 @@ linuxSetMPI() {
    # load ccache
    echo "Try loading ccache/ccache-4.12"
    if ModuleEx load ccache/ccache-4.12; then
-       echo "ccache successfully loaded"
-       export CCACHE_MAXSIZE=10G
-       export CCACHE_NOHASHDIR=1
-       export CCACHE_NODIRECT=1
-       # specify OMPI compiler wrappers so we caputure the build for ccache
-       export OMPI_CC=gcc
-       export OMPI_CXX=g++
+       echo "ccache module loaded"
    fi
+   
+   # Unconditionally set these as some test platforms have a system ccache
+   export CCACHE_MAXSIZE=10G
+   export CCACHE_NOHASHDIR=1
+   export CCACHE_NODIRECT=1
+   # specify OMPI compiler wrappers so we caputure the build for ccache
+   export OMPI_CC=gcc
+   export OMPI_CXX=g++
 
    # load MPI
    ModuleEx unload mpi # unload any default to avoid conflict error
@@ -1833,8 +1835,6 @@ export SST_ROOT=`pwd`
 echo " SST_ROOT = $SST_ROOT"
 
 echo "#############################################################"
-echo "  Version Feb 1 2018 0900 hours "
-echo ' '
 pwd
 ls -la
    echo ' '
@@ -1879,8 +1879,15 @@ else
 fi
 echo ' ' ; echo "        SST_BASE = $SST_BASE" ; echo ' '
 
-echo CCACHE_BASEDIR="${HOME}"
-export CCACHE_BASEDIR=${HOME}
+# Use fastdisk if available, otherwise $HOME for ccache root
+FASTDISK_DIR="/mnt/fastdisk"
+if [ -d "$FASTDISK_DIR" ]; then
+   echo CCACHE_BASEDIR="${FASTDISK_DIR}"
+   export CCACHE_BASEDIR=${FASTDISK_DIR}
+else
+   echo CCACHE_BASEDIR="${HOME}"
+   export CCACHE_BASEDIR=${HOME}
+fi
 
 # Location of SST library dependencies (deprecated)
 export SST_DEPS=${SST_BASE}/local
